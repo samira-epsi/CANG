@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard – Analyse d’apprentissage</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root {
+    --bleu: #4b6bfb;
+    --jaune: #f7c948;
+    --violet: #9b59b6;
+    --fond: #f4f6fc;
+    --texte: #1a2736;
+    --carte: #ffffff;
+  }
+
+  body {
+    font-family: "Poppins", sans-serif;
+    background: var(--fond);
+    color: var(--texte);
+    margin: 0;
+    padding: 3rem 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  h1 {
+    text-align: center;
+    background: linear-gradient(90deg, var(--bleu), var(--violet));
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    font-size: 2.3rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    text-shadow: 0 0 10px rgba(155,89,182,0.3), 0 0 20px rgba(75,107,251,0.2);
+  }
+
+  .box {
+    background: var(--carte);
+    border-radius: 18px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    padding: 2.5rem;
+    width: 95%;
+    max-width: 950px;
+  }
+
+  label {
+    font-weight: 600;
+    display: block;
+    margin-top: 1.2rem;
+  }
+
+  select, input {
+    width: 100%;
+    padding: 0.8rem;
+    margin-top: 0.4rem;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    background: #f9faff;
+    font-size: 1rem;
+    transition: 0.2s;
+  }
+
+  select:focus, input:focus {
+    border-color: var(--bleu);
+    box-shadow: 0 0 4px rgba(75,107,251,0.3);
+    outline: none;
+  }
+
+  button {
+    margin-top: 2rem;
+    background: linear-gradient(90deg, var(--bleu), var(--violet));
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 1rem;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 600;
+    transition: transform 0.2s, box-shadow 0.2s;
+    width: 100%;
+  }
+
+  button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(75,107,251,0.3);
+  }
+
+  .result {
+    display: none;
+    margin-top: 2rem;
+    background: #fff;
+    border-radius: 16px;
+    padding: 2.5rem;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+    animation: fadeIn 0.8s ease;
+  }
+
+  .final-choice {
+    display: none;
+    background: #fff;
+    margin-top: 2rem;
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.05);
+    animation: fadeIn 0.8s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .card {
+    flex: 1;
+    min-width: 250px;
+    background: linear-gradient(135deg, #f9faff, #eef3ff);
+    border-left: 6px solid var(--bleu);
+    border-radius: 14px;
+    padding: 1rem 1.2rem;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    transition: 0.2s;
+  }
+
+  .card:nth-child(2) {
+    border-left-color: var(--jaune);
+  }
+
+  .card:hover { transform: translateY(-2px); }
+
+  .card h3 {
+    margin: 0 0 0.6rem;
+    color: var(--bleu);
+    font-size: 1rem;
+  }
+
+  .card:nth-child(2) h3 { color: var(--jaune); }
+
+  .card p {
+    margin: 0.3rem 0;
+    font-size: 0.95rem;
+  }
+
+  canvas {
+    margin-top: 1.5rem;
+  }
+
+  footer {
+    margin-top: 3rem;
+    font-size: 0.9rem;
+    color: #777;
+  }
+</style>
+</head>
+<body>
+
+<h1>🚀 Trouve ton rythme d’apprentissage idéal </h1>
+
+<div class="box">
+
+  <label>🎯 Objectif</label>
+  <select id="objectif">
+    <option value="">-- Choisir --</option>
+    <option value="base"> Reprendre les bases et progresser à mon rythme</option>
+    <option value="career"> Parler avec confiance pour booster ma carrière</option>
+    <option value="travel"> Être à l’aise pour voyager et échanger au quotidien</option>
+  </select>
+
+  <label>🧠 Ton niveau actuel</label>
+  <select id="niveau">
+    <option value="">-- Choisir --</option>
+    <option value="A1">A1 – Je bloque dès qu’on me parle 😅</option>
+    <option value="A2">A2 – Je comprends mais j’ai du mal à répondre</option>
+    <option value="B1">B1 – Je parle, mais je cherche encore mes mots</option>
+    <option value="B2">B2 – Je suis à l’aise mais je veux être plus naturel·le</option>
+    <option value="C1">C1 – Je parle bien, je veux atteindre le niveau natif 🔥</option>
+  </select>
+
+  <label>🚀 Parcours souhaité</label>
+  <select id="parcours">
+    <option value="">-- Choisir --</option>
+    <option value="intensif">⚡ Intensif – rythme rapide pour progresser en peu de temps</option>
+    <option value="standard">⚙️ Standard – équilibre entre régularité et flexibilité</option>
+    <option value="progressif">🌿 Progressif – apprentissage doux, idéal si tu reprends confiance ou manques de temps</option>
+    <option value="long">🧭 Long terme – rythme lent et stable pour une maîtrise durable</option>
+  </select>
+
+  <label>📅 Jours disponibles / semaine</label>
+  <input type="number" id="jours" placeholder="Ex : 3">
+
+  <label>⏰ Heures disponibles / jour</label>
+  <input type="number" id="heures" step="0.5" placeholder="Ex : 1.5">
+
+  <button id="calculer">Afficher mon analyse</button>
+
+  <div class="result" id="result">
+    <div class="cards">
+      <div class="card" id="cardPerso"></div>
+      <div class="card" id="cardReco"></div>
+    </div>
+    <canvas id="progressChart" height="120"></canvas>
+  </div>
+
+  <!-- 🎯 Bloc choix final -->
+  <div class="final-choice" id="finalChoice">
+    <h3>🎯 Choix final</h3>
+    <p>Quel programme souhaites-tu valider ?</p>
+    <select id="choixFinal">
+      <option value="">-- Choisir --</option>
+      <option value="perso">🟦 Mon rythme personnalisé</option>
+      <option value="reco">🟨 Le rythme recommandé</option>
+    </select>
+
+    <label style="margin-top:1rem;">👤 Ton nom complet</label>
+    <input type="text" id="nomCandidat">
+
+    <label>🎂 Ton âge</label>
+    <input type="number" id="ageCandidat">
+
+    <label>💼 Profession</label>
+    <input type="text" id="professionCandidat">
+
+    <button id="genererPDF" style="margin-top:1.5rem;">📄 Générer ma fiche PDF</button>
+  </div>
+</div>
+
+<footer>© 2025 — Dashboard IA par Samira Bourgi Gueye</footer>
+
+<script>
+const baseDurations = { base: 10, career: 8, travel: 8 };
+const niveauCoeff = { A1: 1.3, A2: 1.1, B1: 1.0, B2: 0.9, C1: 0.8 };
+const parcoursCoeff = { intensif: 0.8, standard: 1.0, progressif: 1.2, long: 1.5 };
+const dureeCours = { base: 1.0, career: 1.5, travel: 1.25 };
+
+const parcoursText = {
+  intensif: "⚡ Intensif – rythme rapide pour progresser vite",
+  standard: "⚙️ Standard – régulier et équilibré",
+  progressif: "🌿 Progressif – apprentissage doux et constant",
+  long: "🧭 Long terme – approfondi et durable"
+};
+
+let chart;
+
+document.getElementById("calculer").addEventListener("click", () => {
+  const objectif = document.getElementById("objectif").value;
+  const niveau = document.getElementById("niveau").value;
+  const parcours = document.getElementById("parcours").value;
+  const jours = parseFloat(document.getElementById("jours").value);
+  const heures = parseFloat(document.getElementById("heures").value);
+
+  if (!objectif || !niveau || !parcours || !jours || !heures) {
+    alert("Merci de remplir tous les champs 🙂");
+    return;
+  }
+
+  const base = baseDurations[objectif];
+  const niv = niveauCoeff[niveau];
+  const parc = parcoursCoeff[parcours];
+  const cours = dureeCours[objectif];
+  const heuresHebdo = jours * heures;
+
+  const dureePerso = Math.round(base * niv * parc);
+  const volumePerso = (dureePerso * heuresHebdo).toFixed(1);
+
+  const dureeReco = Math.round(base * niv * parc);
+  const seancesIdeales = parcours === "intensif" ? 4 : parcours === "standard" ? 3 : 2;
+  const heuresHebdoReco = seancesIdeales * cours;
+  const volumeReco = (dureeReco * heuresHebdoReco).toFixed(1);
+
+  document.getElementById("cardPerso").innerHTML = `
+    <h3>🟦 Ton rythme</h3>
+    <p><strong>${objectif}</strong> — Niveau <strong>${niveau}</strong></p>
+    <p>🚀 Parcours choisi : <strong>${parcoursText[parcours]}</strong></p>
+    <p>📅 ${jours} jours / semaine × ${heures}h = <strong>${heuresHebdo}h/semaine</strong></p>
+    <p>⏱️ Durée estimée : <strong>${dureePerso} semaines</strong></p>
+    <p>💬 Volume total : <strong>${volumePerso}h</strong></p>
+  `;
+
+  document.getElementById("cardReco").innerHTML = `
+    <h3>🟨 Rythme idéal</h3>
+    <p>Basé sur les modèles d’apprentissage optimaux</p>
+    <p>🎯 ${seancesIdeales} séances / semaine — ${cours}h chacune</p>
+    <p>⏱️ Durée estimée : <strong>${dureeReco} semaines</strong></p>
+    <p>💬 Volume optimal : <strong>${volumeReco}h</strong></p>
+  `;
+
+  const maxSemaines = Math.max(dureePerso, dureeReco);
+  const labels = Array.from({ length: maxSemaines }, (_, i) => `S${i + 1}`);
+
+  const persoCumule = labels.map((_, i) => Math.min((i + 1) * heuresHebdo, volumePerso));
+  const recoCumule = labels.map((_, i) => Math.min((i + 1) * heuresHebdoReco, volumeReco));
+
+  if (chart) chart.destroy();
+  const ctx = document.getElementById("progressChart").getContext("2d");
+
+  chart = new Chart(ctx, {
+    type: "line",
+    data: {
+      labels,
+      datasets: [
+        {
+          label: "Ton rythme personnalisé",
+          data: persoCumule,
+          borderColor: "#4b6bfb",
+          backgroundColor: "rgba(75,107,251,0.15)",
+          pointRadius: 3,
+          tension: 0.35,
+          fill: true
+        },
+        {
+          label: "Rythme recommandé",
+          data: recoCumule,
+          borderColor: "#f7c948",
+          backgroundColor: "rgba(247,201,72,0.15)",
+          pointRadius: 3,
+          tension: 0.35,
+          fill: true
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { position: "bottom", labels: { font: { size: 13 }, color: "#333" } },
+        title: { display: true, text: "Comparaison des deux rythmes (heures cumulées / semaine)", color: "#1a2736", font: { size: 16, weight: 600 } }
+      },
+      scales: {
+        y: { beginAtZero: true, title: { display: true, text: "Heures cumulées" } },
+        x: { title: { display: true, text: "Semaines" } }
+      }
+    }
+  });
+
+  document.getElementById("result").style.display = "block";
+  document.getElementById("finalChoice").style.display = "block";
+});
+
+// --- Génération du PDF (version propre et structurée) ---
+document.getElementById("genererPDF").addEventListener("click", () => {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: "mm", format: "a4" });
+
+  const nom = document.getElementById("nomCandidat").value || "—";
+  const age = document.getElementById("ageCandidat").value || "—";
+  const profession = document.getElementById("professionCandidat").value || "—";
+  const choixFinal = document.getElementById("choixFinal").value;
+
+  if (!choixFinal) {
+    alert("Merci de choisir un programme avant de générer la fiche !");
+    return;
+  }
+
+  // Récupération et nettoyage du texte source
+  const rawText = choixFinal === "perso"
+    ? document.getElementById("cardPerso").innerText
+    : document.getElementById("cardReco").innerText;
+
+  // Extraction propre des lignes depuis le texte brut
+  const lines = rawText
+    .split("\n")
+    .map(l => l.trim())
+    .filter(l => l.length > 0)
+    .map(l => l.replace(/[^\wÀ-ÿ0-9.,:;()/%+\-\s]/g, "")); // nettoie caractères parasites
+
+  // --- En-tête ---
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(18);
+  doc.text("Fiche Candidat — Programme d'Apprentissage", 20, 20);
+
+  // --- Profil ---
+  doc.setFontSize(12);
+  doc.setFont("helvetica", "normal");
+  let y = 35;
+  doc.text(`Nom : ${nom}`, 20, y); y += 8;
+  doc.text(`Âge : ${age}`, 20, y); y += 8;
+  doc.text(`Profession : ${profession}`, 20, y); y += 8;
+  doc.text(`Programme choisi : ${choixFinal === "perso" ? "Mon rythme personnalisé" : "Rythme recommandé"}`, 20, y);
+  y += 10;
+
+  // --- Ligne de séparation ---
+  doc.setDrawColor(160);
+  doc.setLineWidth(0.4);
+  doc.line(20, y, 190, y);
+  y += 10;
+
+  // --- Détails du programme ---
+  doc.setFont("helvetica", "bold");
+  doc.text("Détails du programme :", 20, y);
+  y += 8;
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(12);
+
+  // Ajoute chaque ligne du programme sur une ligne séparée
+  lines.forEach(line => {
+    if (y > 270) { // gestion du débordement page
+      doc.addPage();
+      y = 20;
+    }
+    doc.text(line, 25, y);
+    y += 8;
+  });
+
+  // --- Pied de page ---
+  doc.setFontSize(10);
+  doc.setTextColor(120);
+  doc.text("Document généré automatiquement — Samira Bourgi GUEYE © 2025", 20, 285);
+
+  // --- Sauvegarde ---
+  doc.save(`Fiche_Candidat_${nom.replaceAll(" ", "_")}.pdf`);
+});
+
+
+
+
+</script>
+</body>
+</html>
